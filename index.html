@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Photoelectric Effect — Quantum Physics Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#030c18;--bg2:#06121f;--bg3:#0a1c2e;--bg4:#0e2540;
+  --cyan:#00e5ff;--green:#39ff6e;--orange:#ff6b1a;--gold:#ffd54f;--purple:#b388ff;--red:#ff4444;
+  --text:#cce8ff;--text2:#7aadcc;--text3:#3a6a8a;--text4:#1a3a55;
+  --bdr:rgba(0,229,255,.12);--bdr2:rgba(0,229,255,.06);
+  --r:8px;--r2:4px;
+  --mono:'Share Tech Mono',monospace;
+  --sans:'Rajdhani','Segoe UI',sans-serif;
+}
+html{font-size:13px}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(0,229,255,.013) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(0,229,255,.013) 1px,transparent 1px);
+  background-size:44px 44px}
+
+/* HEADER */
+.hdr{position:sticky;top:0;z-index:100;height:50px;background:rgba(3,12,24,.94);
+  backdrop-filter:blur(16px);border-bottom:1px solid var(--bdr);
+  display:flex;align-items:center;justify-content:space-between;padding:0 1rem}
+.hdr-l{display:flex;align-items:center;gap:.75rem}
+.badge{display:flex;align-items:center;gap:.35rem;padding:.18rem .6rem;border-radius:20px;
+  background:rgba(0,229,255,.07);border:1px solid rgba(0,229,255,.25);
+  font-family:var(--mono);font-size:.58rem;letter-spacing:.18em;color:var(--cyan)}
+.bdot{width:6px;height:6px;border-radius:50%;background:var(--cyan);
+  animation:pulse 1.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(0,229,255,.5)}50%{box-shadow:0 0 0 5px rgba(0,229,255,0)}}
+.hdr h1{font-family:var(--mono);font-size:.95rem;color:var(--text);letter-spacing:.04em}
+.hdr h1 em{color:var(--cyan);font-style:normal}
+.hdr-r{display:flex;align-items:center;gap:.4rem}
+.hbtn{display:flex;align-items:center;gap:.28rem;padding:.28rem .65rem;border-radius:var(--r2);
+  border:1px solid var(--bdr);background:transparent;color:var(--text2);
+  font-family:var(--mono);font-size:.6rem;letter-spacing:.07em;cursor:pointer;transition:.15s all}
+.hbtn:hover,.hbtn.on{border-color:var(--cyan);color:var(--cyan);background:rgba(0,229,255,.07)}
+.hbtn svg{width:12px;height:12px}
+
+/* BANNERS */
+.banner{padding:.45rem 1rem;display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
+.banner.guide{background:rgba(0,229,255,.04);border-bottom:1px solid rgba(0,229,255,.15);display:none}
+.banner.auto{background:rgba(255,213,79,.04);border-bottom:1px solid rgba(255,213,79,.18);display:none}
+.bsteps{display:flex;gap:.35rem;flex-wrap:wrap}
+.bstep{padding:.15rem .5rem;border-radius:20px;font-family:var(--mono);font-size:.58rem;
+  border:1px solid var(--bdr);color:var(--text3)}
+.bstep.act{border-color:var(--cyan);color:var(--cyan);background:rgba(0,229,255,.07)}
+.bstep.done{border-color:var(--green);color:var(--green)}
+.bprog{flex:1;height:3px;background:var(--bg4);border-radius:2px;min-width:60px}
+.bprogfill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--cyan),var(--green));transition:width .3s}
+.binstr{font-size:.82rem;color:var(--text);line-height:1.5;padding:.3rem .6rem .3rem .5rem;
+  border-left:2px solid var(--cyan)}
+.bbtns{display:flex;gap:.35rem}
+.bbtn{padding:.25rem .6rem;border-radius:var(--r2);border:1px solid var(--bdr);
+  background:rgba(0,229,255,.05);color:var(--text2);font-family:var(--mono);font-size:.6rem;cursor:pointer}
+.bbtn:hover{background:rgba(0,229,255,.12);color:var(--text)}
+.bbtn.p{border-color:var(--cyan);color:var(--cyan)}
+.bbtn.x{border-color:rgba(255,68,68,.35);color:var(--red);background:rgba(255,68,68,.05)}
+.autodot{width:9px;height:9px;border-radius:50%;background:var(--gold);animation:pulse 0.7s infinite}
+.autotxt{font-family:var(--mono);font-size:.65rem;color:var(--gold);letter-spacing:.07em}
+
+/* MAIN GRID */
+.main{position:relative;z-index:1;display:grid;
+  grid-template-columns:258px 1fr 308px;gap:.65rem;
+  padding:.65rem;max-width:1640px;margin:0 auto;align-items:start}
+
+/* PANELS */
+.pnl{background:rgba(6,18,31,.88);backdrop-filter:blur(10px);
+  border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden}
+.pnl:hover{border-color:rgba(0,229,255,.2)}
+.ph{display:flex;align-items:center;gap:.45rem;padding:.5rem .7rem;
+  background:rgba(0,229,255,.025);border-bottom:1px solid var(--bdr2);
+  cursor:pointer;user-select:none}
+.phi{width:20px;height:20px;border-radius:var(--r2);display:flex;align-items:center;justify-content:center}
+.pht{font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text2);flex:1}
+.phc{font-size:.65rem;color:var(--text3);transition:transform .18s}
+.pnl.col .phc{transform:rotate(-90deg)}
+.pnl.col .pb{display:none}
+.pb{padding:.6rem .7rem}
+
+/* CTRL BLOCKS */
+.cb{margin-bottom:.7rem}
+.cb:last-child{margin-bottom:0}
+.clb{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.25rem;
+  font-family:var(--mono);font-size:.6rem;letter-spacing:.07em;text-transform:uppercase;color:var(--text3)}
+.cv{color:var(--cyan);font-size:.72rem;text-transform:none;letter-spacing:0}
+.sr{display:flex;align-items:center;gap:.38rem}
+input[type=range]{-webkit-appearance:none;flex:1;height:4px;border-radius:2px;outline:none;cursor:pointer;background:var(--bg4)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;
+  background:var(--cyan);border:2px solid var(--bg);cursor:pointer;
+  box-shadow:0 0 6px rgba(0,229,255,.6);transition:transform .1s}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.25)}
+.nb{width:60px;flex-shrink:0;background:var(--bg3);border:1px solid var(--bdr);
+  color:var(--text);font-family:var(--mono);font-size:.7rem;padding:.23rem .32rem;
+  border-radius:var(--r2);text-align:right;outline:none}
+.nb:focus{border-color:var(--cyan);box-shadow:0 0 6px rgba(0,229,255,.18)}
+.rhints{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.55rem;color:var(--text4);margin-top:.12rem}
+.cbar{height:6px;border-radius:3px;margin-top:.32rem;transition:background .18s}
+select.sel{width:100%;background:var(--bg3);border:1px solid var(--bdr);color:var(--text);
+  padding:.42rem .6rem;border-radius:var(--r2);font-family:var(--mono);font-size:.7rem;
+  cursor:pointer;outline:none;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2300e5ff'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right .55rem center}
+.minfo{margin-top:.4rem;padding:.35rem .5rem;background:rgba(0,229,255,.025);
+  border:1px solid var(--bdr2);border-radius:var(--r2);font-family:var(--mono);font-size:.62rem;color:var(--text2);line-height:1.75}
+.twarn{display:none;margin-top:.3rem;padding:.25rem .45rem;border-radius:var(--r2);
+  background:rgba(255,213,79,.06);border:1px solid rgba(255,213,79,.25);
+  color:var(--gold);font-family:var(--mono);font-size:.6rem}
+.trow{display:flex;align-items:center;justify-content:space-between;margin-bottom:.45rem}
+.tlb{font-family:var(--mono);font-size:.63rem;color:var(--text2)}
+.tog{position:relative;width:32px;height:17px}
+.tog input{opacity:0;width:0;height:0}
+.ttr{position:absolute;inset:0;background:var(--bg4);border:1px solid var(--bdr);border-radius:9px;cursor:pointer;transition:.18s}
+.tog input:checked+.ttr{background:rgba(0,229,255,.15);border-color:var(--cyan)}
+.ttr::after{content:'';position:absolute;left:3px;top:3px;width:9px;height:9px;border-radius:50%;
+  background:var(--text4);transition:.18s}
+.tog input:checked+.ttr::after{transform:translateX(15px);background:var(--cyan)}
+.cphi{display:none;flex-direction:row;gap:.35rem;margin-top:.38rem;align-items:center}
+.ibtn{padding:.25rem .55rem;border-radius:var(--r2);border:1px solid rgba(0,229,255,.3);
+  background:rgba(0,229,255,.07);color:var(--cyan);font-family:var(--mono);font-size:.62rem;cursor:pointer;white-space:nowrap}
+.ibtn:hover{background:rgba(0,229,255,.18)}
+
+/* CENTER */
+.ctr{display:flex;flex-direction:column;gap:.65rem}
+.sbar{display:flex;align-items:center;gap:.85rem;padding:.45rem .75rem;
+  background:rgba(6,18,31,.88);border:1px solid var(--bdr);border-radius:var(--r);flex-wrap:wrap}
+.eind{display:flex;align-items:center;gap:.38rem;flex-shrink:0}
+.edot{width:8px;height:8px;border-radius:50%;background:var(--text4);transition:.25s all}
+.edot.on{background:var(--green);animation:pulse .9s infinite}
+.edot.th{background:var(--gold);animation:pulse .7s infinite}
+.etxt{font-family:var(--mono);font-size:.62rem;letter-spacing:.09em;color:var(--text3);transition:.25s color}
+.etxt.on{color:var(--green)}.etxt.th{color:var(--gold)}
+.thratio{display:flex;align-items:center;gap:.45rem;flex:1;min-width:100px}
+.thlb{font-family:var(--mono);font-size:.58rem;color:var(--text3);white-space:nowrap}
+.thbar{flex:1;height:5px;background:var(--bg4);border-radius:3px;overflow:hidden}
+.thfill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--orange),var(--green));transition:width .28s}
+.thval{font-family:var(--mono);font-size:.6rem;color:var(--text2);white-space:nowrap}
+.tabs{display:flex;gap:.35rem;flex-shrink:0}
+.tab{padding:.3rem .65rem;border-radius:var(--r2);border:1px solid var(--bdr);background:transparent;
+  color:var(--text3);font-family:var(--mono);font-size:.62rem;cursor:pointer;transition:.14s all}
+.tab:hover,.tab.act{border-color:var(--cyan);color:var(--cyan);background:rgba(0,229,255,.06)}
+.ccard{background:#020810;border:1px solid var(--bdr);border-radius:var(--r);
+  overflow:hidden;position:relative;transition:box-shadow .3s}
+.ccard.glow{box-shadow:0 0 30px rgba(57,255,110,.12),0 0 60px rgba(57,255,110,.05)}
+.ccard canvas{display:block;width:100%;height:320px}
+
+/* PMT OVERLAY */
+.pmtov{display:none;position:absolute;bottom:0;left:0;right:0;
+  background:rgba(2,8,16,.93);border-top:1px solid var(--bdr);padding:.45rem .7rem}
+.pmtov canvas{display:block;width:100%;height:52px}
+.pmtstats{display:flex;gap:.9rem;align-items:center;flex-wrap:wrap;font-family:var(--mono);font-size:.62rem;color:var(--text3);margin-top:.3rem}
+
+/* FORMULA BAR */
+.fbar{padding:.5rem .75rem;background:rgba(6,18,31,.88);border:1px solid var(--bdr);border-radius:var(--r)}
+.ftitle{font-family:var(--mono);font-size:.56rem;letter-spacing:.18em;color:var(--text3);text-transform:uppercase;margin-bottom:.42rem}
+.frow{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+.fblk{flex:1;min-width:90px}
+.fexpr{font-family:var(--mono);font-size:.88rem;color:var(--text);line-height:1.35}
+.fsub{font-family:var(--mono);font-size:.56rem;color:var(--text4);margin-top:.1rem}
+.fsep{color:var(--text4);font-family:var(--mono);font-size:.88rem;flex-shrink:0}
+
+/* COMPTON */
+.cmpt{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;padding:.7rem}
+.cmpt canvas{background:var(--bg);border-radius:var(--r2);width:100%;height:250px;display:block}
+.cdrow{display:grid;grid-template-columns:1fr auto auto;gap:.35rem;align-items:baseline;
+  padding:.18rem 0;border-bottom:1px solid var(--bdr2);font-family:var(--mono);font-size:.64rem;color:var(--text3)}
+.cdrow:last-child{border-bottom:none}
+.cdv{color:var(--cyan);font-size:.7rem}
+.cdfml{font-family:var(--mono);font-size:.6rem;color:var(--text4);margin-top:.45rem;
+  padding:.32rem .45rem;background:var(--bg3);border-radius:var(--r2)}
+
+/* RIGHT */
+.right{display:flex;flex-direction:column;gap:.65rem}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:.38rem;margin-bottom:.55rem}
+.mi{background:rgba(0,229,255,.02);border:1px solid var(--bdr2);border-radius:var(--r2);padding:.35rem .48rem;transition:.15s border-color}
+.mi:hover{border-color:rgba(0,229,255,.18)}
+.mlb{font-family:var(--mono);font-size:.54rem;letter-spacing:.05em;text-transform:uppercase;color:var(--text4);margin-bottom:.09rem}
+.mv{font-family:var(--mono);font-size:.78rem}
+.mv.c{color:var(--cyan)}.mv.g{color:var(--green)}.mv.o{color:var(--orange)}.mv.gold{color:var(--gold)}.mv.p{color:var(--purple)}
+.munit{font-family:var(--mono);font-size:.53rem;color:var(--text4);margin-top:.05rem}
+.planckbox{display:none;margin:.45rem 0;padding:.55rem .62rem;border-radius:var(--r2);
+  background:rgba(57,255,110,.03);border:1px solid rgba(57,255,110,.16);
+  font-family:var(--mono);font-size:.67rem;color:var(--text2);line-height:1.85}
+.planckbox .pv{color:var(--green)}.planckbox .pe{color:var(--orange)}
+.planckbox .pi{display:block;margin-top:.25rem;color:var(--cyan);font-style:italic;font-size:.65rem}
+.arow{display:flex;gap:.32rem;flex-wrap:wrap}
+.abtn{flex:1;min-width:48px;padding:.35rem .4rem;border-radius:var(--r2);border:none;
+  font-family:var(--mono);font-size:.62rem;cursor:pointer;transition:.14s all;text-align:center}
+.abtn:hover{opacity:.82;transform:translateY(-1px)}
+.abtn.a{background:rgba(0,229,255,.1);color:var(--cyan);border:1px solid rgba(0,229,255,.32)}
+.abtn.b{background:rgba(57,255,110,.08);color:var(--green);border:1px solid rgba(57,255,110,.3)}
+.abtn.c{background:rgba(255,213,79,.07);color:var(--gold);border:1px solid rgba(255,213,79,.28)}
+.abtn.d{background:rgba(255,68,68,.07);color:var(--red);border:1px solid rgba(255,68,68,.28)}
+
+/* CHART */
+.chtabs{display:flex;border-bottom:1px solid var(--bdr2)}
+.ctab{flex:1;padding:.38rem .3rem;border:none;background:transparent;color:var(--text3);
+  font-family:var(--mono);font-size:.58rem;letter-spacing:.04em;cursor:pointer;
+  border-bottom:2px solid transparent;transition:.14s all}
+.ctab:hover{color:var(--text2)}.ctab.act{color:var(--cyan);border-bottom-color:var(--cyan)}
+.chacts{display:flex;gap:.3rem;padding:.28rem .55rem;border-bottom:1px solid var(--bdr2)}
+.tbtn{padding:.17rem .45rem;border-radius:3px;background:rgba(0,229,255,.03);
+  border:1px solid var(--bdr);color:var(--text3);font-family:var(--mono);font-size:.58rem;cursor:pointer;transition:.13s}
+.tbtn:hover{color:var(--cyan);border-color:var(--cyan)}
+.chwrap{padding:.38rem;height:185px}
+.regln{display:none;padding:.3rem .6rem;font-family:var(--mono);font-size:.62rem;
+  color:var(--text3);border-top:1px solid var(--bdr2);line-height:1.65}
+
+/* LOG */
+.logsec{position:relative;z-index:1;background:rgba(6,18,31,.88);border-top:1px solid var(--bdr);padding:.65rem}
+.loghdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem;flex-wrap:wrap;gap:.38rem}
+.logttl{display:flex;align-items:center;gap:.38rem;font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan)}
+.logctrl{display:flex;gap:.35rem;align-items:center;flex-wrap:wrap}
+.smsel{padding:.2rem .42rem;border-radius:3px;background:var(--bg3);border:1px solid var(--bdr);color:var(--text2);font-family:var(--mono);font-size:.61rem;cursor:pointer;outline:none}
+.logtw{overflow-x:auto;max-height:185px;overflow-y:auto;border-radius:var(--r2);border:1px solid var(--bdr2)}
+table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:.65rem}
+th{padding:.35rem .52rem;text-align:left;color:var(--text3);border-bottom:1px solid var(--bdr);
+  background:var(--bg3);font-weight:400;letter-spacing:.04em;font-size:.59rem;position:sticky;top:0;z-index:2;white-space:nowrap}
+td{padding:.3rem .52rem;color:var(--text2);border-bottom:1px solid var(--bdr2);white-space:nowrap}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(0,229,255,.025)}
+.lognone td{text-align:center;padding:1.1rem;color:var(--text4)}
+.logtl{display:flex;gap:.3rem;overflow-x:auto;padding:.38rem 0;scrollbar-width:none;margin-top:.45rem}
+.logtl::-webkit-scrollbar{display:none}
+.tldot{flex-shrink:0;width:32px;height:32px;border-radius:50%;background:rgba(0,229,255,.03);
+  border:1px solid var(--bdr);display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:.56rem;color:var(--text3);cursor:pointer;transition:.13s}
+.tldot:hover{border-color:var(--cyan);color:var(--cyan)}
+
+/* TOASTS */
+.toastbox{position:fixed;bottom:1rem;right:1rem;z-index:9999;display:flex;flex-direction:column;gap:.35rem;pointer-events:none}
+.toast{background:rgba(6,18,31,.97);border:1px solid var(--bdr);border-radius:var(--r2);
+  padding:.5rem .75rem;font-family:var(--mono);font-size:.68rem;color:var(--text);
+  backdrop-filter:blur(12px);display:flex;align-items:center;gap:.38rem;min-width:190px;
+  animation:tslide .22s ease;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+@keyframes tslide{from{transform:translateX(18px);opacity:0}to{transform:translateX(0);opacity:1}}
+.toast.s{border-color:rgba(57,255,110,.28)}.toast.w{border-color:rgba(255,213,79,.28)}.toast.e{border-color:rgba(255,68,68,.28)}
+
+/* THRESHOLD POPUP */
+.thrpop{display:none;position:fixed;top:64px;left:50%;transform:translateX(-50%);
+  background:linear-gradient(135deg,rgba(0,229,255,.09),rgba(57,255,110,.09));
+  border:1px solid var(--cyan);border-radius:var(--r);padding:.55rem 1.1rem;
+  z-index:9998;backdrop-filter:blur(14px);flex-direction:row;align-items:center;gap:.6rem;
+  animation:tpop .32s cubic-bezier(.34,1.56,.64,1)}
+@keyframes tpop{from{transform:translateX(-50%) scale(.82);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:var(--bdr);border-radius:2px}
+
+/* RESPONSIVE */
+@media(max-width:1100px){.main{grid-template-columns:250px 1fr}.right{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}.right .pnl{flex:1;min-width:270px}}
+@media(max-width:780px){.main{grid-template-columns:1fr}.cmpt{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-l">
+    <div class="badge"><span class="bdot"></span>QUANTUM LAB — LIVE</div>
+    <h1>Photoelectric Effect <em>&amp;</em> Compton Scattering</h1>
+  </div>
+  <div class="hdr-r">
+    <div style="font-family:var(--mono);font-size:.58rem;color:var(--text3);padding:.22rem .55rem;border:1px solid var(--bdr2);border-radius:20px;display:flex;align-items:center;gap:.32rem">
+      <span style="width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;display:inline-block"></span>READY
+    </div>
+    <button class="hbtn" id="autoBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>AUTO</button>
+    <button class="hbtn" id="guideBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>GUIDE</button>
+  </div>
+</div>
+
+<!-- GUIDED BANNER -->
+<div class="banner guide" id="guideBanner">
+  <div class="bsteps" id="gsteps"></div>
+  <div class="bprog"><div class="bprogfill" id="gprogfill"></div></div>
+  <div class="binstr" id="ginstr" style="flex:2"></div>
+  <div class="bbtns">
+    <button class="bbtn" id="gprev">← Back</button>
+    <button class="bbtn p" id="gnext">Next →</button>
+    <button class="bbtn x" id="gclose">✕</button>
+  </div>
+</div>
+
+<!-- AUTO BANNER -->
+<div class="banner auto" id="autoBanner">
+  <div class="autodot"></div>
+  <span class="autotxt">AUTO SWEEP &nbsp;<span id="autopct">0%</span></span>
+  <div class="bprog"><div class="bprogfill" id="aprogfill" style="background:linear-gradient(90deg,var(--gold),var(--orange))"></div></div>
+  <button class="bbtn x" onclick="stopAuto()">■ STOP</button>
+</div>
+
+<div class="main">
+
+  <!-- ════ LEFT SIDEBAR ════ -->
+  <div style="display:flex;flex-direction:column;gap:.65rem;position:sticky;top:50px;max-height:calc(100vh - 58px);overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--bdr) transparent">
+
+    <!-- Light Properties -->
+    <div class="pnl" id="sec-light">
+      <div class="ph" onclick="collapsePanel(this)">
+        <div class="phi" style="background:#082030"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2.5"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg></div>
+        <span class="pht">Light Properties</span><span class="phc">▾</span>
+      </div>
+      <div class="pb">
+        <div class="cb">
+          <div class="clb"><span>Frequency</span><span class="cv" id="freqLbl">—</span></div>
+          <div class="sr"><input type="range" id="fsl" min="1" max="200" value="70" style="background:linear-gradient(90deg,#880000,#ff2200,#ff8800,#aacc00,#0088ff,#6600ff,#aa00ff)"><input type="number" class="nb" id="fnb" min="3" max="12" step="0.01"/></div>
+          <div class="cbar" id="cbar"></div>
+          <div class="rhints"><span>3×10¹⁴</span><span>UV · Vis · IR</span><span>12×10¹⁴ Hz</span></div>
+        </div>
+        <div class="cb">
+          <div class="clb"><span>Intensity</span><span class="cv" id="intLbl">50%</span></div>
+          <div class="sr"><input type="range" id="isl" min="1" max="100" value="50"><input type="number" class="nb" id="inb" min="1" max="100" step="1" value="50"/></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Material -->
+    <div class="pnl" id="sec-mat">
+      <div class="ph" onclick="collapsePanel(this)">
+        <div class="phi" style="background:#1e1205"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+        <span class="pht">Material Properties</span><span class="phc">▾</span>
+      </div>
+      <div class="pb">
+        <div class="cb">
+          <div class="clb"><span>Target Metal</span></div>
+          <select class="sel" id="metalSel">
+            <option value="na">Sodium (Na) — φ = 2.28 eV</option>
+            <option value="k">Potassium (K) — φ = 2.29 eV</option>
+            <option value="ca">Calcium (Ca) — φ = 2.87 eV</option>
+            <option value="al">Aluminum (Al) — φ = 4.08 eV</option>
+            <option value="zn">Zinc (Zn) — φ = 4.31 eV</option>
+            <option value="cu">Copper (Cu) — φ = 4.65 eV</option>
+            <option value="au">Gold (Au) — φ = 5.10 eV</option>
+            <option value="pt">Platinum (Pt) — φ = 5.65 eV</option>
+            <option value="cx">✎ Custom…</option>
+          </select>
+          <div class="cphi" id="cphiRow">
+            <input type="number" class="nb" id="cphiVal" style="width:100%;text-align:left" min="0.5" max="8" step="0.01" value="3.00" placeholder="φ (eV)"/>
+            <button class="ibtn" onclick="applyCustom()">Apply</button>
+          </div>
+          <div class="minfo" id="minfo"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Conditions -->
+    <div class="pnl" id="sec-cond">
+      <div class="ph" onclick="collapsePanel(this)">
+        <div class="phi" style="background:#1e1005"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2.5"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="4"/></svg></div>
+        <span class="pht">Experimental Conditions</span><span class="phc">▾</span>
+      </div>
+      <div class="pb">
+        <div class="cb">
+          <div class="clb"><span>Voltage</span><span class="cv" id="voltLbl">0.00 V</span></div>
+          <div class="sr"><input type="range" id="vsl" min="-300" max="300" value="0" style="background:linear-gradient(90deg,var(--orange),var(--bg4) 50%,var(--green))"><input type="number" class="nb" id="vnb" min="-3" max="3" step="0.01" value="0"/></div>
+          <div class="rhints"><span style="color:var(--orange)">−3V retard</span><span style="color:var(--green)">+3V accel</span></div>
+        </div>
+        <div class="cb">
+          <div class="clb"><span>Temperature</span><span class="cv" id="tempLbl">300 K</span></div>
+          <div class="sr"><input type="range" id="tsl" min="100" max="2500" step="10" value="300" style="background:linear-gradient(90deg,#0055aa,#ffaa00,#ff3300)"><input type="number" class="nb" id="tnb" min="100" max="2500" step="10" value="300"/></div>
+          <div class="twarn" id="twarn">⚡ Thermionic emission active</div>
+        </div>
+        <div class="cb">
+          <div class="clb"><span>Noise Level</span><span class="cv" id="noiseLbl">0%</span></div>
+          <div class="sr"><input type="range" id="nsl" min="0" max="20" step="0.5" value="0" style="background:linear-gradient(90deg,var(--bg4),rgba(255,68,68,.5))"><input type="number" class="nb" id="nnb" min="0" max="20" step="0.5" value="0"/></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Display -->
+    <div class="pnl" id="sec-disp">
+      <div class="ph" onclick="collapsePanel(this)">
+        <div class="phi" style="background:#100820"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2.5"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+        <span class="pht">Display Modes</span><span class="phc">▾</span>
+      </div>
+      <div class="pb">
+        <div class="trow"><span class="tlb">Wave / Particle</span><label class="tog"><input type="checkbox" id="waveTog"><span class="ttr"></span></label></div>
+        <div class="trow"><span class="tlb">Photomultiplier (PMT)</span><label class="tog"><input type="checkbox" id="pmtTog"><span class="ttr"></span></label></div>
+        <div class="trow"><span class="tlb">Show Trendline</span><label class="tog"><input type="checkbox" id="trendTog" checked><span class="ttr"></span></label></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ CENTER ════ -->
+  <div class="ctr">
+    <div class="sbar">
+      <div class="eind"><div class="edot" id="edot"></div><span class="etxt" id="etxt">NO EMISSION</span></div>
+      <div class="thratio">
+        <span class="thlb">f / f₀</span>
+        <div class="thbar"><div class="thfill" id="thfill" style="width:0%"></div></div>
+        <span class="thval" id="thval">—</span>
+      </div>
+      <div class="tabs">
+        <button class="tab act" data-t="sim">⚛ Simulation</button>
+        <button class="tab" data-t="diag">⚙ Apparatus</button>
+        <button class="tab" data-t="cmpt">∿ Compton</button>
+      </div>
+    </div>
+
+    <!-- Simulation -->
+    <div class="ccard" id="tabSim">
+      <canvas id="simC"></canvas>
+      <div class="pmtov" id="pmtOv">
+        <div style="font-family:var(--mono);font-size:.58rem;letter-spacing:.14em;color:var(--cyan);margin-bottom:.28rem">◉ PHOTOMULTIPLIER</div>
+        <canvas id="pmtC"></canvas>
+        <div class="pmtstats">
+          <span>Photons: <span style="color:var(--green)" id="pmtPh">0</span></span>
+          <span>Electrons: <span style="color:var(--cyan)" id="pmtEl">0</span></span>
+          <span>QE: <span style="color:var(--cyan)" id="pmtQe">—</span></span>
+          <button class="ibtn" style="font-size:.58rem;padding:.16rem .4rem" onclick="resetPMT()">↺</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Apparatus -->
+    <div class="ccard" id="tabDiag" style="display:none"><canvas id="diagC"></canvas></div>
+
+    <!-- Compton -->
+    <div class="pnl" id="tabCmpt" style="display:none">
+      <div class="cmpt">
+        <div>
+          <div style="font-family:var(--mono);font-size:.65rem;letter-spacing:.1em;color:var(--cyan);text-transform:uppercase;margin-bottom:.38rem">Compton Scattering</div>
+          <p style="font-size:.8rem;color:var(--text2);line-height:1.6;margin-bottom:.5rem">A photon scatters off a free electron, losing energy and shifting wavelength. The photon survives — unlike photoelectric absorption.</p>
+          <div class="cb">
+            <div class="clb"><span>Scatter Angle θ</span><span class="cv" id="cAngLbl">90°</span></div>
+            <div class="sr"><input type="range" id="casl" min="0" max="180" value="90" style="background:linear-gradient(90deg,var(--bg4),var(--purple))"><input type="number" class="nb" id="canb" min="0" max="180" step="1" value="90"/></div>
+            <div class="rhints"><span>0° forward</span><span>180° back</span></div>
+          </div>
+          <div style="margin-top:.55rem">
+            <div class="cdrow"><span>Incident λ₀</span><span class="cdv" id="cL0">—</span><span>nm</span></div>
+            <div class="cdrow"><span>Compton shift Δλ</span><span class="cdv" id="cDL">—</span><span>pm</span></div>
+            <div class="cdrow"><span>Scattered λ′</span><span class="cdv" id="cLS">—</span><span>nm</span></div>
+            <div class="cdrow"><span>Energy lost</span><span class="cdv" id="cEL">—</span><span>eV</span></div>
+            <div class="cdrow"><span>Electron KE</span><span class="cdv" id="cEK">—</span><span>eV</span></div>
+          </div>
+          <div class="cdfml">Δλ = (h/m<sub>e</sub>c)(1−cosθ) &nbsp;·&nbsp; λ<sub>C</sub> = 2.426 pm</div>
+        </div>
+        <canvas id="cmptC"></canvas>
+      </div>
+    </div>
+
+    <!-- Formula -->
+    <div class="fbar">
+      <div class="ftitle">⟨ Einstein Photoelectric Equation — Real-Time ⟩</div>
+      <div class="frow">
+        <div class="fblk"><div class="fexpr">hf = φ + KE<sub>max</sub></div><div class="fsub">General</div></div>
+        <div class="fsep">→</div>
+        <div class="fblk"><div class="fexpr" id="fnum">— = — + —</div><div class="fsub">Numerical (eV)</div></div>
+        <div class="fsep">→</div>
+        <div class="fblk"><div class="fexpr" id="fres">—</div><div class="fsub" id="fsub">—</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ RIGHT ════ -->
+  <div class="right">
+    <div class="pnl">
+      <div class="ph" onclick="collapsePanel(this)">
+        <div class="phi" style="background:#051a0a"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+        <span class="pht">Live Measurements</span><span class="phc">▾</span>
+      </div>
+      <div class="pb">
+        <div class="mgrid">
+          <div class="mi"><div class="mlb">Frequency</div><div class="mv c" id="rF">—</div><div class="munit">×10¹⁴ Hz</div></div>
+          <div class="mi"><div class="mlb">Wavelength</div><div class="mv c" id="rL">—</div><div class="munit">nm</div></div>
+          <div class="mi"><div class="mlb">Photon Energy</div><div class="mv c" id="rEph">—</div><div class="munit">eV</div></div>
+          <div class="mi"><div class="mlb">Work Func. φ</div><div class="mv gold" id="rPhi">—</div><div class="munit">eV</div></div>
+          <div class="mi"><div class="mlb">KE<sub>max</sub></div><div class="mv g" id="rKE">—</div><div class="munit">eV</div></div>
+          <div class="mi"><div class="mlb">V<sub>stop</sub></div><div class="mv g" id="rVs">—</div><div class="munit">V</div></div>
+          <div class="mi"><div class="mlb">Photo Current</div><div class="mv o" id="rI">—</div><div class="munit">μA</div></div>
+          <div class="mi"><div class="mlb">Quantum Eff.</div><div class="mv p" id="rQE">—</div><div class="munit">%</div></div>
+          <div class="mi"><div class="mlb">Thermionic I</div><div class="mv gold" id="rIth">—</div><div class="munit">μA</div></div>
+          <div class="mi"><div class="mlb">Threshold f₀</div><div class="mv c" id="rF0">—</div><div class="munit">×10¹⁴ Hz</div></div>
+        </div>
+        <div class="planckbox" id="planckBox"></div>
+        <div class="arow">
+          <button class="abtn a" onclick="record()">⊕ Record</button>
+          <button class="abtn b" onclick="calcH()">⟨h⟩ Calc</button>
+          <button class="abtn c" onclick="exportCSV()">↓ CSV</button>
+          <button class="abtn d" onclick="clearAll()">✕ Clear</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="pnl">
+      <div class="chtabs">
+        <button class="ctab act" data-ch="iv">I–V Curve</button>
+        <button class="ctab" data-ch="ke">KE–f Plot</button>
+        <button class="ctab" data-ch="qe">QE Curves</button>
+      </div>
+      <div class="chacts">
+        <button class="tbtn" onclick="exportChart()">↓ PNG</button>
+        <button class="tbtn" onclick="mainChart&&mainChart.resetZoom&&mainChart.resetZoom()">↺ Zoom</button>
+      </div>
+      <div class="chwrap"><canvas id="chartC"></canvas></div>
+      <div class="regln" id="regln"></div>
+    </div>
+  </div>
+</div>
+
+<!-- LOG -->
+<div class="logsec">
+  <div class="loghdr">
+    <div class="logttl"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>EXPERIMENT LOG</div>
+    <div class="logctrl">
+      <select class="smsel" id="logMF"><option value="all">All Metals</option></select>
+      <select class="smsel" id="logSF"><option value="t">Time</option><option value="f">Freq</option><option value="vs">V_stop</option><option value="ke">KE</option></select>
+      <button class="tbtn" onclick="exportCSV()">↓ Export</button>
+      <button class="tbtn" onclick="saveSession()">💾 Save</button>
+      <button class="tbtn" onclick="document.getElementById('fileIn').click()">📂 Load</button>
+      <button class="tbtn" style="color:var(--red);border-color:rgba(255,68,68,.28)" onclick="clearAll()">✕</button>
+    </div>
+  </div>
+  <div class="logtw">
+    <table>
+      <thead><tr><th>#</th><th>Time</th><th>Metal</th><th>f (×10¹⁴)</th><th>λ (nm)</th><th>V_stop</th><th>KE (eV)</th><th>I (μA)</th><th>QE (%)</th><th>T (K)</th></tr></thead>
+      <tbody id="logBody"><tr class="lognone"><td colspan="10">No readings yet — start experimenting!</td></tr></tbody>
+    </table>
+  </div>
+  <div class="logtl" id="logTL"></div>
+</div>
+
+<div class="toastbox" id="toasts"></div>
+<div class="thrpop" id="thrPop">
+  <span style="font-size:1.2rem">⚡</span>
+  <div><div style="font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;color:var(--cyan)">THRESHOLD REACHED</div>
+  <div style="font-size:.68rem;color:var(--text2)">Photoelectric emission has started</div></div>
+</div>
+<input type="file" id="fileIn" accept=".json" style="display:none"/>
+
+<script>
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   PHYSICS CONSTANTS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+const HC  = 6.626e-34;   // Planck constant J·s
+const HEV = 4.136e-15;   // Planck constant eV·s
+const QE  = 1.602e-19;   // electron charge C
+const CC  = 2.998e8;     // speed of light m/s
+const KB  = 1.381e-23;   // Boltzmann J/K
+const LC  = 2.426e-12;   // Compton wavelength m
+
+const METALS = {
+  na:{name:'Sodium (Na)',    phi:2.28,A:60,  qs:0.22,col:'#f0c040'},
+  k: {name:'Potassium (K)', phi:2.29,A:55,  qs:0.20,col:'#cc88ff'},
+  ca:{name:'Calcium (Ca)',  phi:2.87,A:60,  qs:0.18,col:'#66ccff'},
+  al:{name:'Aluminum (Al)', phi:4.08,A:120, qs:0.15,col:'#99bbcc'},
+  zn:{name:'Zinc (Zn)',     phi:4.31,A:320, qs:0.14,col:'#88ccff'},
+  cu:{name:'Copper (Cu)',   phi:4.65,A:120, qs:0.10,col:'#ff8833'},
+  au:{name:'Gold (Au)',     phi:5.10,A:170, qs:0.08,col:'#ffd700'},
+  pt:{name:'Platinum (Pt)',phi:5.65,A:170, qs:0.06,col:'#cccccc'},
+  cx:{name:'Custom Metal',  phi:3.00,A:100, qs:0.16,col:'#bb88ff'},
+};
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   STATE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+const ST = {
+  metal:'na', sv:70, intensity:50, voltage:0, temp:300, noise:0,
+  waveMode:false, pmtMode:false, showTrend:true,
+  activeTab:'sim', activeChart:'iv', wasEmitting:false
+};
+
+let P = {}; // computed physics snapshot
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   PHYSICS HELPERS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+// slider 1–200 → frequency 3–12 × 10¹⁴ Hz
+const sv2f = v => (3 + (v - 1) * (9 / 199)) * 1e14;
+const f2sv = f => (f / 1e14 - 3) * (199 / 9) + 1;
+
+function freqToColor(f) {
+  const nm = CC / f * 1e9;
+  if (nm < 380) return '#bb00ff';
+  if (nm < 450) return '#5500ff';
+  if (nm < 485) return '#0044ff';
+  if (nm < 500) return '#0099ff';
+  if (nm < 565) return '#00cc00';
+  if (nm < 590) return '#aadd00';
+  if (nm < 625) return '#ffaa00';
+  if (nm < 700) return '#ff2200';
+  return '#880000';
+}
+
+function calcQE(f, mk) {
+  const m = METALS[mk], f0 = m.phi / HEV;
+  if (f <= f0) return 0;
+  const ex = HEV * (f - f0); // excess energy in eV
+  return Math.min(m.qs * ex * ex / (1 + 0.6 * ex), 0.35);
+}
+
+function calcTherm(T, mk) {
+  if (T < 400) return 0;
+  const m = METALS[mk];
+  return Math.min(m.A * T * T * Math.exp(-m.phi * QE / (KB * T)) * 2e-20, 500);
+}
+
+function addNoise(val) {
+  if (!ST.noise) return val;
+  const u1 = Math.random() || 1e-10, u2 = Math.random();
+  const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+  return val + Math.abs(val) * (ST.noise / 100) * z;
+}
+
+function compute() {
+  const m = METALS[ST.metal];
+  const f = sv2f(ST.sv);
+  const f0 = m.phi / HEV;
+  const lnm = CC / f * 1e9;
+  const Eph = HEV * f;
+  const ke = Math.max(0, Eph - m.phi);
+  const vs = ke; // stopping potential = KE_max / e (numerically equal in eV/V)
+  const em = Eph > m.phi;
+  const q = calcQE(f, ST.metal);
+  const Ith = calcTherm(ST.temp, ST.metal);
+  let Iph = 0;
+  if (em) {
+    const V = ST.voltage;
+    if (V >= -vs) {
+      const frac = Math.min(1, (V + vs) / (vs + 0.5));
+      Iph = (ST.intensity / 100) * q * frac * 200;
+    }
+  }
+  const wasEm = ST.wasEmitting;
+  P = { f, f0, lnm, Eph, phi: m.phi, ke, vs, em, q, Iph, Ith, thermOn: Ith > 0.01 };
+  ST.wasEmitting = em;
+  if (em && !wasEm) { showThreshPop(); setGlow(true); }
+  if (!em && wasEm) setGlow(false);
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   UI UPDATE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function updateUI() {
+  const f4 = (P.f / 1e14).toFixed(2);
+  const f04 = (P.f0 / 1e14).toFixed(2);
+  const col = freqToColor(P.f);
+  const m = METALS[ST.metal];
+
+  // Labels
+  document.getElementById('freqLbl').textContent = f4 + ' ×10¹⁴ Hz';
+  document.getElementById('intLbl').textContent  = ST.intensity + '%';
+  document.getElementById('voltLbl').textContent = ST.voltage.toFixed(2) + ' V';
+  document.getElementById('tempLbl').textContent = ST.temp + ' K';
+  document.getElementById('noiseLbl').textContent= ST.noise.toFixed(1) + '%';
+  document.getElementById('cbar').style.background = `linear-gradient(90deg,transparent,${col}88,${col},${col}88,transparent)`;
+  document.getElementById('twarn').style.display = ST.temp > 700 ? 'block' : 'none';
+  document.getElementById('minfo').innerHTML = `φ = ${m.phi} eV &nbsp;·&nbsp; f₀ = ${f04} ×10¹⁴ Hz &nbsp;·&nbsp; λ₀ = ${(CC / P.f0 * 1e9).toFixed(0)} nm`;
+
+  // Status
+  const dot = document.getElementById('edot');
+  const txt = document.getElementById('etxt');
+  dot.className = 'edot';
+  txt.className = 'etxt';
+  if (P.em) { dot.classList.add('on'); txt.classList.add('on'); txt.textContent = '● PHOTOELECTRIC EMISSION'; }
+  else if (P.thermOn) { dot.classList.add('th'); txt.classList.add('th'); txt.textContent = '⚡ THERMIONIC EMISSION'; }
+  else { txt.textContent = '✕ NO EMISSION'; }
+
+  const ratio = P.f / P.f0;
+  document.getElementById('thfill').style.width = Math.min(100, ratio / 1.5 * 100) + '%';
+  document.getElementById('thval').textContent = f4 + ' / ' + f04;
+
+  // Measurements
+  const n = v => addNoise(v);
+  document.getElementById('rF').textContent   = n(P.f / 1e14).toFixed(2);
+  document.getElementById('rL').textContent   = n(P.lnm).toFixed(1);
+  document.getElementById('rEph').textContent = n(P.Eph).toFixed(3);
+  document.getElementById('rPhi').textContent = P.phi.toFixed(2);
+  document.getElementById('rKE').textContent  = P.em ? n(P.ke).toFixed(3) : '0.000';
+  document.getElementById('rVs').textContent  = P.em ? n(P.vs).toFixed(3) : '0.000';
+  document.getElementById('rI').textContent   = n(P.Iph).toFixed(2);
+  document.getElementById('rQE').textContent  = n(P.q * 100).toFixed(2);
+  document.getElementById('rIth').textContent = P.Ith.toFixed(3);
+  document.getElementById('rF0').textContent  = f04;
+
+  // Formula
+  const hfS = P.Eph.toFixed(3), phS = P.phi.toFixed(2), keS = P.em ? P.ke.toFixed(3) : '0.000';
+  document.getElementById('fnum').innerHTML = `${hfS} = ${phS} + ${keS}`;
+  document.getElementById('fres').innerHTML = P.em
+    ? `<span style="color:var(--green)">✓ KE = ${P.ke.toFixed(3)} eV</span>`
+    : `<span style="color:var(--orange)">hf &lt; φ — no emission</span>`;
+  document.getElementById('fsub').textContent = P.em ? `V_stop = ${P.vs.toFixed(3)} V` : `Need f > ${f04} ×10¹⁴`;
+}
+
+function setGlow(on) {
+  document.getElementById('tabSim').classList.toggle('glow', on);
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   SIMULATION CANVAS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+const simC = document.getElementById('simC');
+const sctx = simC.getContext('2d');
+
+// Canvas MUST be sized after layout — use a function called in init
+function resizeSim() {
+  const rect = simC.getBoundingClientRect();
+  simC.width  = rect.width  || simC.parentElement.clientWidth  || 600;
+  simC.height = rect.height || 320;
+}
+
+let photons = [], electrons = [], sparks = [];
+let pTimer = 0, tTimer = 0;
+
+class Photon {
+  constructor() {
+    const H = simC.height;
+    this.x  = 0;
+    this.y  = 50 + Math.random() * (H * 0.6);
+    this.vx = 3.5 + Math.random() * 2;
+    this.vy = (Math.random() - 0.5) * 0.45;
+    this.alpha = 0.85 + Math.random() * 0.15;
+    this.r  = 2.2 + Math.random() * 1.8;
+    this.alive = true;
+    this.col = freqToColor(P.f || sv2f(ST.sv));
+    this.phase = Math.random() * Math.PI * 2;
+    this.wt = 0;
+    this.wa = 3 + Math.random() * 5; // wave amplitude
+  }
+  update() {
+    this.phase += 0.09;
+    this.wt += 0.22;
+    this.x += this.vx;
+    this.y += this.vy + Math.sin(this.phase) * 0.07;
+    const hitX = simC.width * 0.52;
+    if (this.x >= hitX) {
+      this.alive = false;
+      if (P.em && Math.random() < 0.82) {
+        electrons.push(new Electron(hitX, this.y, false));
+      }
+      sparks.push(new Spark(hitX, this.y, this.col));
+    }
+  }
+  draw() {
+    ST.waveMode ? this._drawWave() : this._drawParticle();
+  }
+  _drawParticle() {
+    sctx.save();
+    sctx.globalAlpha = this.alpha;
+    sctx.shadowBlur  = 18;
+    sctx.shadowColor = this.col;
+    sctx.beginPath();
+    sctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+    sctx.fillStyle = this.col;
+    sctx.fill();
+    sctx.restore();
+  }
+  _drawWave() {
+    const L = 60;
+    sctx.save();
+    sctx.globalAlpha  = this.alpha * 0.88;
+    sctx.strokeStyle  = this.col;
+    sctx.lineWidth    = 2;
+    sctx.shadowBlur   = 12;
+    sctx.shadowColor  = this.col;
+    sctx.beginPath();
+    for (let dx = -L / 2; dx <= L / 2; dx++) {
+      const env = Math.exp(-0.5 * (dx / (L / 4)) ** 2);
+      const yy  = this.y + Math.sin(dx / 20 * Math.PI * 2 + this.wt) * this.wa * env;
+      dx === -L / 2 ? sctx.moveTo(this.x + dx, yy) : sctx.lineTo(this.x + dx, yy);
+    }
+    sctx.stroke();
+    sctx.restore();
+  }
+}
+
+class Electron {
+  constructor(x, y, isThermal) {
+    this.x = x;
+    this.y = y;
+    this.isThermal = isThermal;
+    const spd = isThermal ? (1 + Math.random() * 1.5) : (1.5 + P.ke * 0.9);
+    this.vx = spd + ST.voltage * 0.4;
+    this.vy = (Math.random() - 0.5) * 2;
+    this.alpha = 1;
+    this.r = isThermal ? 2.5 : 3;
+    this.alive = true;
+    this.col = isThermal ? '#ffd54f' : '#00e5ff';
+    this.trail = [];
+  }
+  update() {
+    this.vx += ST.voltage * 0.03;
+    this.x  += this.vx;
+    this.y  += this.vy;
+    this.alpha -= this.isThermal ? 0.018 : 0.013;
+    this.trail.push({ x: this.x, y: this.y });
+    if (this.trail.length > 16) this.trail.shift();
+    if (this.alpha <= 0 || this.x > simC.width + 20 || this.x < -10) this.alive = false;
+  }
+  draw() {
+    // Trail
+    for (let i = 0; i < this.trail.length; i++) {
+      const t = this.trail[i];
+      sctx.save();
+      sctx.globalAlpha = (i / this.trail.length) * this.alpha * 0.22;
+      sctx.beginPath();
+      sctx.arc(t.x, t.y, this.r * 0.45, 0, Math.PI * 2);
+      sctx.fillStyle = this.col;
+      sctx.fill();
+      sctx.restore();
+    }
+    // Core glow
+    sctx.save();
+    sctx.globalAlpha  = this.alpha;
+    sctx.shadowBlur   = 20;
+    sctx.shadowColor  = this.col;
+    sctx.beginPath();
+    sctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+    sctx.fillStyle = this.isThermal ? '#ffe066' : '#7be8ff';
+    sctx.fill();
+    sctx.restore();
+  }
+}
+
+class Spark {
+  constructor(x, y, col) {
+    this.pts = [];
+    for (let i = 0; i < 8; i++) {
+      const a = Math.random() * Math.PI * 2;
+      this.pts.push({
+        x, y,
+        vx: Math.cos(a) * (1 + Math.random() * 3.5),
+        vy: Math.sin(a) * (1 + Math.random() * 3.5),
+        alpha: 1,
+        r: 1 + Math.random() * 2,
+        col
+      });
+    }
+    this.alive = true;
+  }
+  update() {
+    let anyAlive = false;
+    for (const p of this.pts) {
+      p.x += p.vx; p.y += p.vy;
+      p.vx *= 0.88; p.vy *= 0.88;
+      p.alpha -= 0.045;
+      if (p.alpha > 0) anyAlive = true;
+    }
+    this.alive = anyAlive;
+  }
+  draw() {
+    for (const p of this.pts) {
+      if (p.alpha <= 0) continue;
+      sctx.save();
+      sctx.globalAlpha = p.alpha;
+      sctx.shadowBlur  = 12;
+      sctx.shadowColor = p.col;
+      sctx.beginPath();
+      sctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      sctx.fillStyle = p.col;
+      sctx.fill();
+      sctx.restore();
+    }
+  }
+}
+
+function drawSim() {
+  const W = simC.width, H = simC.height;
+  if (!W || !H) return;
+
+  // Background
+  sctx.fillStyle = '#020810';
+  sctx.fillRect(0, 0, W, H);
+  // Subtle scanlines
+  for (let y = 0; y < H; y += 3) {
+    sctx.fillStyle = 'rgba(0,0,0,.04)';
+    sctx.fillRect(0, y, W, 1);
+  }
+
+  const mx    = W * 0.52;
+  const collX = W * 0.88;
+  const top   = H * 0.06, bot = H * 0.94;
+  const fcol  = freqToColor(P.f);
+  const mcol  = METALS[ST.metal].col;
+
+  // ─── LIGHT SOURCE BEAM ───
+  sctx.save();
+  const beamG = sctx.createLinearGradient(0, H / 2, mx * 0.9, H / 2);
+  beamG.addColorStop(0, fcol + '44');
+  beamG.addColorStop(1, 'transparent');
+  sctx.fillStyle = beamG;
+  sctx.beginPath();
+  sctx.moveTo(22, H / 2 - 10);
+  sctx.lineTo(mx - 8, top + 22);
+  sctx.lineTo(mx - 8, bot - 22);
+  sctx.closePath();
+  sctx.fill();
+  sctx.restore();
+
+  // ─── LAMP ───
+  sctx.save();
+  sctx.shadowBlur = 44; sctx.shadowColor = fcol;
+  const lg = sctx.createRadialGradient(20, H / 2, 0, 20, H / 2, 18);
+  lg.addColorStop(0, '#ffffff'); lg.addColorStop(0.25, fcol); lg.addColorStop(1, fcol + '22');
+  sctx.beginPath(); sctx.arc(20, H / 2, 14, 0, Math.PI * 2);
+  sctx.fillStyle = lg; sctx.fill();
+  sctx.restore();
+  sctx.font = '9px "Share Tech Mono"';
+  sctx.fillStyle = fcol; sctx.textAlign = 'center';
+  sctx.fillText((P.f / 1e14).toFixed(2) + '×10¹⁴Hz', 20, H * 0.9);
+  sctx.fillStyle = '#3a6a8a';
+  sctx.fillText((P.lnm).toFixed(0) + ' nm', 20, H * 0.9 + 11);
+
+  // ─── VACUUM CHAMBER ───
+  sctx.fillStyle = 'rgba(0,15,40,.18)';
+  sctx.fillRect(mx - 18, top, collX - mx + 28, bot - top);
+
+  // ─── CATHODE (metal plate) ───
+  // Background glow
+  sctx.save();
+  const plateG = sctx.createLinearGradient(mx - 22, 0, mx + 9, 0);
+  plateG.addColorStop(0, 'transparent');
+  plateG.addColorStop(0.6, mcol + '22');
+  plateG.addColorStop(1, mcol + 'bb');
+  sctx.fillStyle = plateG;
+  sctx.fillRect(mx - 22, top, 30, bot - top);
+  sctx.restore();
+  // Plate surface
+  sctx.save();
+  sctx.shadowBlur = 28; sctx.shadowColor = mcol;
+  const surfG = sctx.createLinearGradient(mx, 0, mx + 7, 0);
+  surfG.addColorStop(0, mcol + 'ff'); surfG.addColorStop(1, mcol + '44');
+  sctx.fillStyle = surfG;
+  sctx.fillRect(mx, top, 7, bot - top);
+  sctx.restore();
+  // Thermal glow overlay
+  if (ST.temp > 700) {
+    const heat = Math.min((ST.temp - 700) / 1800, 1);
+    sctx.save();
+    const hg = sctx.createRadialGradient(mx, H / 2, 0, mx, H / 2, 95);
+    hg.addColorStop(0, `rgba(255,120,0,${heat * 0.38})`);
+    hg.addColorStop(1, 'transparent');
+    sctx.fillStyle = hg;
+    sctx.fillRect(mx - 55, top, 85, bot - top);
+    sctx.restore();
+  }
+  // Metal label
+  sctx.save(); sctx.translate(mx + 15, H / 2); sctx.rotate(Math.PI / 2);
+  sctx.font = '9px "Share Tech Mono"'; sctx.fillStyle = mcol + 'cc'; sctx.textAlign = 'center';
+  sctx.fillText(METALS[ST.metal].name.toUpperCase(), 0, 0);
+  sctx.restore();
+
+  // ─── ANODE (collector) ───
+  const colG = sctx.createLinearGradient(collX, 0, collX + 7, 0);
+  colG.addColorStop(0, '#1a3a6088'); colG.addColorStop(1, '#1a3a60ff');
+  sctx.fillStyle = colG;
+  sctx.fillRect(collX, top, 7, bot - top);
+  sctx.save(); sctx.translate(collX + 20, H / 2); sctx.rotate(Math.PI / 2);
+  sctx.font = '9px "Share Tech Mono"'; sctx.fillStyle = '#3a6a8a'; sctx.textAlign = 'center';
+  sctx.fillText('COLLECTOR', 0, 0); sctx.restore();
+
+  // ─── ELECTRIC FIELD LINES ───
+  if (Math.abs(ST.voltage) > 0.05) {
+    const vc = ST.voltage > 0 ? 'rgba(57,255,110,.14)' : 'rgba(255,107,26,.14)';
+    sctx.save();
+    sctx.setLineDash([3, 8]); sctx.strokeStyle = vc; sctx.lineWidth = 1;
+    for (let y = top + 20; y < bot; y += 26) {
+      sctx.beginPath(); sctx.moveTo(mx + 8, y); sctx.lineTo(collX, y); sctx.stroke();
+    }
+    sctx.restore();
+  }
+
+  // ─── PARTICLES ───
+  sparks.forEach(s => s.draw());
+  photons.forEach(p => p.draw());
+  electrons.forEach(e => e.draw());
+
+  // ─── HUD ───
+  sctx.textAlign = 'left';
+  sctx.font = '10px "Share Tech Mono"';
+  const hc = P.em ? '#39ff6e' : P.thermOn ? '#ffd54f' : '#ff4444';
+  sctx.save(); sctx.shadowBlur = P.em ? 12 : 0; sctx.shadowColor = '#39ff6e';
+  sctx.fillStyle = hc;
+  sctx.fillText(P.em ? '▲ PHOTOELECTRIC' : P.thermOn ? '⚡ THERMIONIC' : '✕ NO EMISSION', 8, 18);
+  sctx.restore();
+  sctx.fillStyle = '#3a6a8a';
+  sctx.fillText('KE = ' + (P.em ? P.ke.toFixed(3) : '0.000') + ' eV', 8, 32);
+  sctx.fillText('I  = ' + P.Iph.toFixed(1) + ' μA', 8, 46);
+  sctx.fillText('QE = ' + (P.q * 100).toFixed(1) + '%', 8, 60);
+
+  // Voltage label
+  const vc2 = ST.voltage > 0 ? '#39ff6e' : ST.voltage < 0 ? '#ff6b1a' : '#3a6a8a';
+  sctx.font = 'bold 11px "Share Tech Mono"';
+  sctx.fillStyle = vc2; sctx.textAlign = 'center';
+  sctx.fillText('V = ' + ST.voltage.toFixed(2) + ' V', (mx + collX) / 2, bot + 14);
+
+  if (ST.waveMode) {
+    sctx.fillStyle = '#b388ff'; sctx.textAlign = 'right'; sctx.font = '10px "Share Tech Mono"';
+    sctx.fillText('∿ WAVE MODE', W - 8, 18);
+  }
+}
+
+function simTick() {
+  // Spawn photons
+  pTimer += (ST.intensity / 100) * 1.4;
+  while (pTimer >= 1) {
+    if (photons.length < 150) photons.push(new Photon());
+    pTimer -= 1;
+  }
+  // Spawn thermionic electrons
+  if (P.thermOn) {
+    tTimer += Math.min(P.Ith / 20, 3);
+    const mx = simC.width * 0.52;
+    while (tTimer >= 1) {
+      if (electrons.length < 80) {
+        electrons.push(new Electron(mx, simC.height * 0.08 + Math.random() * simC.height * 0.84, true));
+      }
+      tTimer -= 1;
+    }
+  }
+  photons.forEach(p => p.update());
+  electrons.forEach(e => e.update());
+  sparks.forEach(s => s.update());
+  photons   = photons.filter(p => p.alive);
+  electrons = electrons.filter(e => e.alive);
+  sparks    = sparks.filter(s => s.alive);
+
+  if (ST.activeTab === 'sim') drawSim();
+  else if (ST.activeTab === 'diag') drawDiag();
+  requestAnimationFrame(simTick);
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   APPARATUS DIAGRAM
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+const diagC = document.getElementById('diagC');
+const dctx  = diagC.getContext('2d');
+let diagEls = [], diagTimer = 0;
+
+function resizeDiag() {
+  const rect = diagC.getBoundingClientRect();
+  diagC.width  = rect.width  || diagC.parentElement.clientWidth  || 600;
+  diagC.height = rect.height || 320;
+}
+
+function drawDiag() {
+  const W = diagC.width, H = diagC.height;
+  if (!W || !H) return;
+  dctx.fillStyle = '#020810'; dctx.fillRect(0, 0, W, H);
+
+  const cx = W / 2, cy = H / 2;
+  const tw = W * 0.48, th = H * 0.5;
+  const tl = cx - tw / 2, tr = cx + tw / 2, tt = cy - th / 2, tb = cy + th / 2;
+
+  // Tube
+  dctx.save();
+  dctx.fillStyle   = 'rgba(0,14,36,.75)';
+  dctx.strokeStyle = '#0d3055';
+  dctx.lineWidth   = 2;
+  const r = 14;
+  dctx.beginPath();
+  dctx.moveTo(tl + r, tt); dctx.lineTo(tr - r, tt); dctx.arcTo(tr, tt, tr, tt + r, r);
+  dctx.lineTo(tr, tb - r); dctx.arcTo(tr, tb, tr - r, tb, r);
+  dctx.lineTo(tl + r, tb); dctx.arcTo(tl, tb, tl, tb - r, r);
+  dctx.lineTo(tl, tt + r); dctx.arcTo(tl, tt, tl + r, tt, r);
+  dctx.closePath(); dctx.fill(); dctx.stroke(); dctx.restore();
+  dctx.font = '10px "Share Tech Mono"'; dctx.fillStyle = '#1a3a55'; dctx.textAlign = 'center';
+  dctx.fillText('VACUUM TUBE', cx, tt - 8);
+
+  // Light source
+  const sx = tl - 82, sy = cy;
+  const fcol = freqToColor(P.f);
+  dctx.save(); dctx.shadowBlur = 30; dctx.shadowColor = fcol;
+  const slg = dctx.createRadialGradient(sx, sy, 0, sx, sy, 16);
+  slg.addColorStop(0, '#fff'); slg.addColorStop(0.3, fcol); slg.addColorStop(1, fcol + '22');
+  dctx.beginPath(); dctx.arc(sx, sy, 16, 0, Math.PI * 2); dctx.fillStyle = slg; dctx.fill(); dctx.restore();
+  dctx.fillStyle = fcol; dctx.textAlign = 'center'; dctx.font = '10px "Share Tech Mono"';
+  dctx.fillText('UV LAMP', sx, sy - 24);
+  dctx.fillText((P.f / 1e14).toFixed(2) + '×10¹⁴', sx, sy + 30);
+
+  // Light rays
+  const cathX = tl + 19;
+  for (let i = -2; i <= 2; i++) {
+    dctx.save(); dctx.strokeStyle = fcol; dctx.lineWidth = 1.5;
+    dctx.shadowBlur = 8; dctx.shadowColor = fcol; dctx.setLineDash([4, 3]);
+    dctx.beginPath(); dctx.moveTo(sx + 18, sy + i * 5); dctx.lineTo(cathX, cy + i * (th * 0.15)); dctx.stroke(); dctx.restore();
+  }
+
+  // Cathode
+  const mcol = METALS[ST.metal].col;
+  dctx.save(); dctx.shadowBlur = 20; dctx.shadowColor = mcol;
+  dctx.fillStyle = mcol; dctx.fillRect(cathX, tt + 10, 9, th - 20); dctx.restore();
+  dctx.fillStyle = mcol; dctx.textAlign = 'left'; dctx.font = '9px "Share Tech Mono"';
+  dctx.fillText('CATHODE', cathX + 13, tt + 20);
+  dctx.fillStyle = '#3a6a8a'; dctx.fillText(METALS[ST.metal].name, cathX + 13, tt + 33);
+
+  // Anode
+  const anX = tr - 27;
+  dctx.save(); dctx.shadowBlur = 14; dctx.shadowColor = '#ff6b1a';
+  dctx.fillStyle = '#ff6b1a'; dctx.fillRect(anX, tt + 16, 9, th - 32); dctx.restore();
+  dctx.fillStyle = '#ff6b1a'; dctx.textAlign = 'right'; dctx.font = '9px "Share Tech Mono"';
+  dctx.fillText('ANODE', anX - 4, tt + 28);
+
+  // Electron flow
+  diagTimer++;
+  if ((P.em || P.thermOn) && diagTimer % 7 === 0 && diagEls.length < 20) {
+    diagEls.push({ x: cathX + 11, y: tt + 14 + Math.random() * (th - 28), vx: 2.5, a: 1 });
+  }
+  for (const el of diagEls) {
+    el.x += el.vx; el.a -= 0.013;
+    dctx.save(); dctx.globalAlpha = el.a; dctx.shadowBlur = 12; dctx.shadowColor = '#39ff6e';
+    dctx.beginPath(); dctx.arc(el.x, el.y, 4, 0, Math.PI * 2); dctx.fillStyle = '#39ff6e'; dctx.fill(); dctx.restore();
+  }
+  diagEls = diagEls.filter(e => e.a > 0 && e.x < anX + 5);
+
+  // Ammeter wire + circle
+  const ammX = cx, ammY = tb + 48;
+  dctx.save(); dctx.strokeStyle = '#39ff6e'; dctx.lineWidth = 1.5;
+  dctx.beginPath(); dctx.moveTo(anX + 4, tb); dctx.lineTo(anX + 4, ammY); dctx.lineTo(ammX + 21, ammY); dctx.stroke();
+  dctx.beginPath(); dctx.moveTo(ammX - 21, ammY); dctx.lineTo(cathX + 4, ammY); dctx.lineTo(cathX + 4, tb); dctx.stroke();
+  dctx.restore();
+  dctx.save(); dctx.fillStyle = 'rgba(2,8,16,.9)'; dctx.strokeStyle = '#39ff6e'; dctx.lineWidth = 2;
+  dctx.shadowBlur = 12; dctx.shadowColor = '#39ff6e';
+  dctx.beginPath(); dctx.arc(ammX, ammY, 20, 0, Math.PI * 2); dctx.fill(); dctx.stroke(); dctx.restore();
+  dctx.font = 'bold 13px "Share Tech Mono"'; dctx.fillStyle = '#39ff6e'; dctx.textAlign = 'center';
+  dctx.fillText('A', ammX, ammY + 5);
+  dctx.font = '9px "Share Tech Mono"'; dctx.fillText(P.Iph.toFixed(1) + ' μA', ammX, ammY + 36);
+
+  // Voltage supply
+  dctx.save(); dctx.strokeStyle = '#b388ff'; dctx.lineWidth = 1.5;
+  dctx.beginPath(); dctx.moveTo(cathX + 4, tt); dctx.lineTo(cathX + 4, tt - 30); dctx.lineTo(cx - 30, tt - 30); dctx.stroke();
+  dctx.beginPath(); dctx.moveTo(cx + 30, tt - 30); dctx.lineTo(anX + 4, tt - 30); dctx.lineTo(anX + 4, tt); dctx.stroke();
+  dctx.restore();
+  dctx.save(); dctx.fillStyle = 'rgba(2,8,16,.9)'; dctx.strokeStyle = '#b388ff'; dctx.lineWidth = 2;
+  dctx.fillRect(cx - 29, tt - 44, 58, 28); dctx.strokeRect(cx - 29, tt - 44, 58, 28); dctx.restore();
+  dctx.font = '9px "Share Tech Mono"'; dctx.fillStyle = '#b388ff'; dctx.textAlign = 'center';
+  dctx.fillText('VOLTAGE', cx, tt - 27);
+  const vc = ST.voltage >= 0 ? '#39ff6e' : '#ff6b1a';
+  dctx.fillStyle = vc; dctx.font = 'bold 10px "Share Tech Mono"';
+  dctx.fillText(ST.voltage.toFixed(2) + ' V', cx, tt - 18);
+
+  dctx.font = '11px "Share Tech Mono"'; dctx.textAlign = 'center';
+  dctx.save(); dctx.shadowBlur = P.em ? 16 : 0; dctx.shadowColor = '#39ff6e';
+  dctx.fillStyle = P.em ? '#39ff6e' : '#ff4444';
+  dctx.fillText(P.em ? '⚡ EMISSION ACTIVE' : '✕ NO EMISSION  (f < f₀)', cx, tb + 82); dctx.restore();
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   COMPTON DIAGRAM
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+const cmptC = document.getElementById('cmptC');
+const cctx  = cmptC.getContext('2d');
+
+function drawCompton() {
+  const deg   = parseInt(document.getElementById('casl').value, 10);
+  const theta = deg * Math.PI / 180;
+  document.getElementById('cAngLbl').textContent = deg + '°';
+  document.getElementById('canb').value = deg;
+
+  const f    = P.f || sv2f(ST.sv);
+  const l0nm = CC / f * 1e9;
+  const dLpm = LC * (1 - Math.cos(theta)) * 1e12;
+  const lSnm = l0nm + dLpm / 1000;
+  const E0   = HEV * f;
+  const ES   = HEV * (CC / (lSnm * 1e-9));
+  const dE   = Math.max(0, E0 - ES);
+
+  document.getElementById('cL0').textContent = l0nm.toFixed(3);
+  document.getElementById('cDL').textContent = dLpm.toFixed(4);
+  document.getElementById('cLS').textContent = lSnm.toFixed(3);
+  document.getElementById('cEL').textContent = dE.toFixed(4);
+  document.getElementById('cEK').textContent = dE.toFixed(4);
+
+  const W = cmptC.clientWidth || 360, H = 250;
+  cmptC.width = W; cmptC.height = H;
+  cctx.fillStyle = '#020810'; cctx.fillRect(0, 0, W, H);
+
+  const ox = W * 0.4, oy = H * 0.55;
+  const incol = freqToColor(f);
+  const scol  = freqToColor(CC / (lSnm * 1e-9));
+
+  // Incident photon
+  const iL = ox - 32;
+  cctx.save(); cctx.strokeStyle = incol; cctx.lineWidth = 2.5;
+  cctx.shadowBlur = 16; cctx.shadowColor = incol;
+  cctx.beginPath(); cctx.moveTo(ox - iL, oy); cctx.lineTo(ox - 6, oy); cctx.stroke();
+  cctx.fillStyle = incol;
+  cctx.beginPath(); cctx.moveTo(ox, oy); cctx.lineTo(ox - 10, oy - 5); cctx.lineTo(ox - 10, oy + 5); cctx.closePath(); cctx.fill();
+  cctx.restore();
+  cctx.font = '10px "Share Tech Mono"'; cctx.fillStyle = incol; cctx.textAlign = 'center';
+  cctx.fillText('γ  λ₀ = ' + l0nm.toFixed(2) + ' nm', ox - iL / 2, oy - 12);
+
+  // Electron at rest
+  cctx.save(); cctx.shadowBlur = 20; cctx.shadowColor = '#00e5ff';
+  cctx.beginPath(); cctx.arc(ox, oy, 9, 0, Math.PI * 2); cctx.fillStyle = '#7be8ff'; cctx.fill(); cctx.restore();
+  cctx.fillStyle = '#7aadcc'; cctx.font = '10px "Share Tech Mono"'; cctx.textAlign = 'left';
+  cctx.fillText('e⁻', ox + 14, oy - 10);
+
+  // Scattered photon
+  const sLen = Math.min(W - ox - 15, 145);
+  const spx = ox + Math.cos(-theta) * sLen, spy = oy + Math.sin(-theta) * sLen;
+  cctx.save(); cctx.strokeStyle = scol; cctx.lineWidth = 2.5;
+  cctx.shadowBlur = 12; cctx.shadowColor = scol; cctx.setLineDash([5, 4]);
+  cctx.beginPath(); cctx.moveTo(ox, oy); cctx.lineTo(spx, spy); cctx.stroke(); cctx.restore();
+  cctx.fillStyle = scol; cctx.textAlign = 'center'; cctx.font = '10px "Share Tech Mono"';
+  cctx.fillText('γ\'  λ\' = ' + lSnm.toFixed(3) + ' nm', (ox + spx) / 2 + 10, (oy + spy) / 2 - 11);
+
+  // Recoil electron
+  const ep = Math.PI - theta / 2;
+  const ex2 = ox + Math.cos(ep) * 78, ey2 = oy + Math.sin(ep) * 78;
+  cctx.save(); cctx.strokeStyle = '#ffd54f'; cctx.lineWidth = 2;
+  cctx.shadowBlur = 10; cctx.shadowColor = '#ffd54f'; cctx.setLineDash([4, 5]);
+  cctx.beginPath(); cctx.moveTo(ox, oy); cctx.lineTo(ex2, ey2); cctx.stroke(); cctx.restore();
+  cctx.fillStyle = '#ffd54f'; cctx.textAlign = 'center'; cctx.font = '10px "Share Tech Mono"';
+  cctx.fillText('e⁻ recoil', (ox + ex2) / 2, (oy + ey2) / 2 + 13);
+
+  // Angle arc
+  cctx.save(); cctx.strokeStyle = '#1a4060'; cctx.lineWidth = 1; cctx.setLineDash([2, 4]);
+  cctx.beginPath(); cctx.arc(ox, oy, 28, -theta, 0); cctx.stroke(); cctx.restore();
+  cctx.fillStyle = '#7aadcc'; cctx.textAlign = 'left'; cctx.font = '10px "Share Tech Mono"';
+  cctx.fillText('θ = ' + deg + '°', ox + 33, oy - 7);
+
+  cctx.fillStyle = '#1a3a55'; cctx.font = '9px "Share Tech Mono"'; cctx.textAlign = 'left';
+  cctx.fillText('Δλ = λ_C(1−cosθ)   λ_C = 2.426 pm', 8, H - 7);
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   PMT MODE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+const pmtC   = document.getElementById('pmtC');
+const pmtctx = pmtC.getContext('2d');
+let pmtPh = 0, pmtEl = 0, pmtEvts = [];
+
+setInterval(() => {
+  if (!ST.pmtMode) return;
+  if (Math.random() < ST.intensity / 100 * 0.35) {
+    pmtPh++;
+    const ejected = Math.random() < P.q && P.em;
+    if (ejected) pmtEl++;
+    const W = pmtC.clientWidth || 400;
+    pmtEvts.push({ x: 14 + Math.random() * (W - 28), alpha: 1, type: ejected ? 'e' : 'p' });
+    document.getElementById('pmtPh').textContent = pmtPh;
+    document.getElementById('pmtEl').textContent = pmtEl;
+    document.getElementById('pmtQe').textContent = pmtPh > 0 ? ((pmtEl / pmtPh * 100).toFixed(1) + '%') : '—';
+  }
+  const W = pmtC.clientWidth || 400;
+  pmtC.width = W; pmtC.height = 52;
+  pmtctx.fillStyle = '#020609'; pmtctx.fillRect(0, 0, W, 52);
+  pmtctx.strokeStyle = '#0a2038'; pmtctx.lineWidth = 1;
+  pmtctx.beginPath(); pmtctx.moveTo(0, 26); pmtctx.lineTo(W, 26); pmtctx.stroke();
+  for (const ev of pmtEvts) {
+    const c = ev.type === 'e' ? '#39ff6e' : '#ff6b1a';
+    pmtctx.save(); pmtctx.globalAlpha = ev.alpha; pmtctx.shadowBlur = 10; pmtctx.shadowColor = c;
+    pmtctx.beginPath(); pmtctx.arc(ev.x, 26, ev.type === 'e' ? 5 : 3, 0, Math.PI * 2);
+    pmtctx.fillStyle = c; pmtctx.fill(); pmtctx.restore();
+    ev.alpha -= 0.008;
+  }
+  pmtEvts = pmtEvts.filter(e => e.alpha > 0);
+}, 80);
+
+function resetPMT() {
+  pmtPh = 0; pmtEl = 0; pmtEvts = [];
+  document.getElementById('pmtPh').textContent = '0';
+  document.getElementById('pmtEl').textContent = '0';
+  document.getElementById('pmtQe').textContent = '—';
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   CHARTS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+Chart.defaults.color = '#5a8aaa';
+Chart.defaults.borderColor = 'rgba(0,229,255,.05)';
+Chart.defaults.font.family = "'Share Tech Mono',monospace";
+Chart.defaults.font.size   = 11;
+
+let mainChart = null;
+const AX = (label) => ({
+  title: { display: true, text: label, color: '#5a8aaa', font: { size: 11 } },
+  grid:  { color: 'rgba(0,229,255,.05)' },
+  ticks: { color: '#5a8aaa' }
+});
+
+function buildIV() {
+  if (mainChart) { mainChart.destroy(); mainChart = null; }
+  const ctx = document.getElementById('chartC').getContext('2d');
+  const Vs = [], Is = [];
+  for (let v = -3; v <= 3.01; v += 0.06) {
+    Vs.push(parseFloat(v.toFixed(2)));
+    let I = 0;
+    if (P.em && v >= -P.vs) {
+      I = (ST.intensity / 100) * P.q * Math.min(1, (v + P.vs) / (P.vs + 0.5)) * 200;
+    }
+    I += P.Ith * (0.5 + Math.min(0.5, (v + 3) / 6));
+    Is.push(parseFloat(I.toFixed(3)));
+  }
+  mainChart = new Chart(ctx, {
+    type: 'line',
+    data: { labels: Vs, datasets: [{ label: 'I', data: Is, borderColor: '#00e5ff', backgroundColor: 'rgba(0,229,255,.05)', fill: true, tension: 0.3, pointRadius: 0, borderWidth: 2 }] },
+    options: { animation: false, responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `I = ${c.parsed.y.toFixed(2)} μA`, title: c => `V = ${c[0].label} V` } } },
+      scales: { x: AX('Voltage (V)'), y: { ...AX('Current (μA)'), min: 0, suggestedMax: 220 } } }
+  });
+  document.getElementById('regln').style.display = 'none';
+}
+
+function buildKE() {
+  if (mainChart) { mainChart.destroy(); mainChart = null; }
+  const ctx = document.getElementById('chartC').getContext('2d');
+  const Fs = [], KEs = [];
+  for (let sv = 1; sv <= 200; sv += 4) {
+    const f = sv2f(sv);
+    Fs.push(parseFloat((f / 1e14).toFixed(2)));
+    KEs.push(parseFloat(Math.max(0, HEV * f - P.phi).toFixed(4)));
+  }
+  const pts = readings.map(r => ({ x: parseFloat(r.f.toFixed(2)), y: parseFloat(r.vs.toFixed(4)) }));
+  const datasets = [
+    { label: 'KE_max', data: KEs, borderColor: '#39ff6e', backgroundColor: 'rgba(57,255,110,.04)', fill: true, tension: 0.1, pointRadius: 0, borderWidth: 2 },
+    { type: 'scatter', label: 'Data', data: pts, backgroundColor: '#ff6b1a', pointRadius: 7, showLine: false }
+  ];
+  if (ST.showTrend && readings.length >= 2) {
+    const reg = linReg(readings.map(r => r.f * 1e14), readings.map(r => r.vs));
+    if (reg) {
+      datasets.push({ label: 'Trend', data: Fs.map(f => parseFloat((reg.slope * (f * 1e14) + reg.intercept).toFixed(4))), borderColor: 'rgba(255,213,79,.5)', borderDash: [6, 4], borderWidth: 1.5, pointRadius: 0, fill: false });
+    }
+  }
+  mainChart = new Chart(ctx, {
+    type: 'line', data: { labels: Fs, datasets },
+    options: { animation: false, responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `${c.parsed.y.toFixed(3)} eV` } } },
+      scales: { x: AX('Frequency (×10¹⁴ Hz)'), y: { ...AX('KE / V_stop (eV / V)'), min: -0.25 } } }
+  });
+  if (readings.length >= 2) {
+    const reg = linReg(readings.map(r => r.f * 1e14), readings.map(r => r.vs));
+    if (reg) {
+      const hm = reg.slope * QE, err = Math.abs((hm - HC) / HC) * 100;
+      document.getElementById('regln').style.display = 'block';
+      document.getElementById('regln').innerHTML = `slope = ${reg.slope.toExponential(3)} V·s &nbsp;·&nbsp; h = <strong style="color:${err < 5 ? '#39ff6e' : '#ff6b1a'}">${hm.toExponential(3)} J·s</strong> &nbsp;·&nbsp; err = ${err.toFixed(2)}% &nbsp;·&nbsp; R² = ${reg.r2.toFixed(4)}`;
+    }
+  } else { document.getElementById('regln').style.display = 'none'; }
+}
+
+const QCOLS = { na:'#f0c040',k:'#cc88ff',ca:'#66ccff',al:'#99bbcc',zn:'#88ccff',cu:'#ff8833',au:'#ffd700',pt:'#cccccc',cx:'#dd88ff' };
+function buildQE() {
+  if (mainChart) { mainChart.destroy(); mainChart = null; }
+  const ctx = document.getElementById('chartC').getContext('2d');
+  const Fs = [];
+  for (let sv = 1; sv <= 200; sv += 4) Fs.push(parseFloat((sv2f(sv) / 1e14).toFixed(2)));
+  const datasets = Object.keys(METALS).map(k => ({
+    label: METALS[k].name,
+    data: Fs.map(f => parseFloat((calcQE(f * 1e14, k) * 100).toFixed(3))),
+    borderColor: QCOLS[k], backgroundColor: 'transparent',
+    tension: 0.3, pointRadius: 0,
+    borderWidth: k === ST.metal ? 2.5 : 1,
+    borderDash: k === ST.metal ? [] : [5, 4]
+  }));
+  mainChart = new Chart(ctx, {
+    type: 'line', data: { labels: Fs, datasets },
+    options: { animation: false, responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: true, position: 'bottom', labels: { font: { size: 9 }, padding: 5, boxWidth: 14 } } },
+      scales: { x: AX('Frequency (×10¹⁴ Hz)'), y: { ...AX('QE (%)'), min: 0 } } }
+  });
+  document.getElementById('regln').style.display = 'none';
+}
+
+function updateChart() {
+  if (ST.activeChart === 'iv') buildIV();
+  else if (ST.activeChart === 'ke') buildKE();
+  else buildQE();
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   DATA LOG
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+let readings = [], logMF = 'all', logSF = 't';
+
+function linReg(xs, ys) {
+  const n = xs.length; if (n < 2) return null;
+  const sx = xs.reduce((a, b) => a + b, 0), sy = ys.reduce((a, b) => a + b, 0);
+  const sxy = xs.reduce((s, x, i) => s + x * ys[i], 0);
+  const sx2 = xs.reduce((s, x) => s + x * x, 0);
+  const slope = (n * sxy - sx * sy) / (n * sx2 - sx * sx);
+  const intercept = (sy - slope * sx) / n;
+  const ym = sy / n;
+  const sst = ys.reduce((s, y) => s + (y - ym) ** 2, 0);
+  const ssr = xs.reduce((s, x, i) => s + (ys[i] - (slope * x + intercept)) ** 2, 0);
+  return { slope, intercept, r2: sst === 0 ? 1 : 1 - ssr / sst };
+}
+
+function record(silent = false) {
+  if (!P.em) {
+    if (!silent) showToast('No emission — raise frequency above threshold.', 'e');
+    return;
+  }
+  const r = {
+    n: readings.length + 1,
+    time: new Date().toLocaleTimeString(),
+    metal: METALS[ST.metal].name, mk: ST.metal,
+    f: parseFloat((P.f / 1e14).toFixed(3)),
+    lnm: parseFloat(P.lnm.toFixed(1)),
+    vs: parseFloat(addNoise(P.vs).toFixed(4)),
+    ke: parseFloat(addNoise(P.ke).toFixed(4)),
+    I:  parseFloat(addNoise(P.Iph).toFixed(2)),
+    qe: parseFloat((P.q * 100).toFixed(2)),
+    T:  ST.temp
+  };
+  readings.push(r);
+  renderLog(); renderTL(); updateChart(); updateMF();
+  if (!silent) showToast(`#${r.n} recorded — ${r.metal}, f = ${r.f} ×10¹⁴ Hz`, 's');
+}
+
+function updateMF() {
+  const sel = document.getElementById('logMF');
+  const used = [...new Set(readings.map(r => r.mk))];
+  const prev = sel.value;
+  sel.innerHTML = '<option value="all">All Metals</option>' + used.map(k => `<option value="${k}">${METALS[k].name}</option>`).join('');
+  sel.value = used.includes(prev) ? prev : 'all';
+}
+
+function renderLog() {
+  let data = [...readings];
+  if (logMF !== 'all') data = data.filter(r => r.mk === logMF);
+  if (logSF === 'f')  data.sort((a, b) => a.f - b.f);
+  if (logSF === 'vs') data.sort((a, b) => a.vs - b.vs);
+  if (logSF === 'ke') data.sort((a, b) => a.ke - b.ke);
+  const tb = document.getElementById('logBody');
+  if (!data.length) { tb.innerHTML = '<tr class="lognone"><td colspan="10">No readings yet.</td></tr>'; return; }
+  tb.innerHTML = data.map(r => `
+    <tr><td>${r.n}</td><td style="color:var(--text3)">${r.time}</td>
+    <td style="color:${METALS[r.mk]?.col||'#aaa'}">${r.metal}</td>
+    <td style="color:var(--cyan)">${r.f}</td><td style="color:var(--text3)">${r.lnm}</td>
+    <td style="color:var(--orange)">${r.vs}</td><td style="color:var(--green)">${r.ke}</td>
+    <td style="color:var(--cyan)">${r.I}</td><td style="color:var(--purple)">${r.qe}%</td>
+    <td style="color:var(--gold)">${r.T}</td></tr>`).join('');
+}
+
+function renderTL() {
+  document.getElementById('logTL').innerHTML = readings.map((r, i) =>
+    `<div class="tldot${i === readings.length - 1 ? ' latest' : ''}"
+      style="border-color:${METALS[r.mk]?.col || '#aaa'}44"
+      title="#${r.n} — ${r.metal} — ${r.f} ×10¹⁴ Hz"
+      onclick="showToast('#${r.n}: ${r.metal}, f=${r.f}, V_stop=${r.vs} V','s')">${r.n}</div>`
+  ).join('');
+}
+
+function calcH() {
+  if (readings.length < 2) { showToast('Need ≥ 2 readings.', 'e'); return; }
+  const reg = linReg(readings.map(r => r.f * 1e14), readings.map(r => r.vs));
+  if (!reg) return;
+  const hm = reg.slope * QE, err = Math.abs((hm - HC) / HC) * 100;
+  const interp = err < 2 ? '🏆 Excellent! Publication-grade.' : err < 5 ? '✓ Good — typical careful measurement.' : err < 15 ? '△ Moderate — add more data points or reduce noise.' : '✕ High error — use wider frequency range.';
+  const box = document.getElementById('planckBox');
+  box.style.display = 'block';
+  box.innerHTML = `Measured h = <span class="pv">${hm.toExponential(4)} J·s</span><br>Accepted h = <span style="color:var(--text3)">6.626×10⁻³⁴ J·s</span><br>Error = <span class="pe">${err.toFixed(2)}%</span> &nbsp; R² = <span style="color:var(--cyan)">${reg.r2.toFixed(5)}</span> &nbsp; N = ${readings.length}<span class="pi">${interp}</span>`;
+  ST.activeChart = 'ke';
+  document.querySelectorAll('.ctab').forEach(b => b.classList.toggle('act', b.dataset.ch === 'ke'));
+  updateChart();
+  showToast(`h = ${hm.toExponential(3)} J·s  (${err.toFixed(1)}% error)`, err < 10 ? 's' : 'w');
+}
+
+function clearAll(silent = false) {
+  readings = []; renderLog(); renderTL(); updateChart();
+  document.getElementById('planckBox').style.display = 'none';
+  updateMF();
+  if (!silent) showToast('Log cleared.', 'w');
+}
+
+function exportCSV() {
+  if (!readings.length) { showToast('No readings.', 'e'); return; }
+  const hdr = '#,Time,Metal,f(Hz),λ(nm),V_stop(V),KE(eV),I(μA),QE(%),T(K)';
+  const rows = readings.map(r => `${r.n},${r.time},${r.metal},${(r.f * 1e14).toFixed(0)},${r.lnm},${r.vs},${r.ke},${r.I},${r.qe},${r.T}`);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([[hdr, ...rows].join('\n')], { type: 'text/csv' }));
+  a.download = `photolab_${Date.now()}.csv`; a.click();
+  showToast('CSV exported.', 's');
+}
+
+function exportChart() {
+  if (!mainChart) return;
+  const a = document.createElement('a');
+  a.href = mainChart.toBase64Image('image/png', 1);
+  a.download = `chart_${Date.now()}.png`; a.click();
+  showToast('Chart PNG exported.', 's');
+}
+
+function saveSession() {
+  if (!readings.length) { showToast('No readings.', 'e'); return; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ v: 1, date: new Date().toISOString(), readings })], { type: 'application/json' }));
+  a.download = `session_${Date.now()}.json`; a.click();
+  showToast('Session saved.', 's');
+}
+
+document.getElementById('fileIn').addEventListener('change', ev => {
+  const file = ev.target.files[0]; if (!file) return;
+  const fr = new FileReader();
+  fr.onload = e => {
+    try {
+      const s = JSON.parse(e.target.result);
+      readings = s.readings; renderLog(); renderTL(); updateChart(); updateMF();
+      showToast(`Loaded ${readings.length} readings.`, 's');
+    } catch (_) { showToast('Invalid session file.', 'e'); }
+  };
+  fr.readAsText(file);
+  ev.target.value = '';
+});
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   GUIDED MODE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+const GSTEPS = [
+  { t: '1. Select Metal',    i: 'Choose a target metal from <strong>Material Properties</strong>. Each metal has a unique work function φ. Try <em>Sodium</em> (φ = 2.28 eV) — it has the lowest threshold.' },
+  { t: '2. Raise Frequency', i: 'Drag the <strong>Frequency slider</strong> upward. Watch the threshold bar — when <strong>f &gt; f₀</strong>, the dot turns green and emission starts.' },
+  { t: '3. Find V_stop',     i: 'Set voltage negative and find the <strong>stopping potential</strong> V_stop where current reaches zero. It equals KE_max / e.' },
+  { t: '4. Record Readings', i: 'Click <strong>⊕ Record</strong> in Live Measurements. Repeat for 4–6 different frequencies above threshold for a good fit.' },
+  { t: '5. Calculate h',     i: 'Click <strong>⟨h⟩ Calc</strong>. The slope of V_stop vs f equals h/e. Compare to h = 6.626 × 10⁻³⁴ J·s. 🔬' },
+];
+let gIdx = 0;
+const gBanner = document.getElementById('guideBanner');
+
+function openGuide() { gIdx = 0; gBanner.style.display = 'flex'; document.getElementById('guideBtn').classList.add('on'); renderGuide(); }
+function closeGuide() { gBanner.style.display = 'none'; document.getElementById('guideBtn').classList.remove('on'); }
+function renderGuide() {
+  document.getElementById('gsteps').innerHTML = GSTEPS.map((s, i) =>
+    `<div class="bstep${i < gIdx ? ' done' : i === gIdx ? ' act' : ''}">${s.t}</div>`).join('');
+  document.getElementById('gprogfill').style.width = (gIdx / (GSTEPS.length - 1) * 100) + '%';
+  document.getElementById('ginstr').innerHTML = GSTEPS[gIdx].i;
+  document.getElementById('gprev').disabled = gIdx === 0;
+  document.getElementById('gnext').textContent = gIdx === GSTEPS.length - 1 ? '✓ Finish' : 'Next →';
+}
+document.getElementById('guideBtn').onclick = () => gBanner.style.display === 'none' ? openGuide() : closeGuide();
+document.getElementById('gclose').onclick = closeGuide;
+document.getElementById('gprev').onclick = () => { if (gIdx > 0) { gIdx--; renderGuide(); } };
+document.getElementById('gnext').onclick = () => { if (gIdx < GSTEPS.length - 1) { gIdx++; renderGuide(); } else { closeGuide(); showToast('🎉 Guided experiment complete!', 's'); } };
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   AUTO SWEEP
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+let autoOn = false, autoTmr = null;
+
+function startAuto() {
+  autoOn = true;
+  document.getElementById('autoBanner').style.display = 'flex';
+  document.getElementById('autoBtn').classList.add('on');
+  clearAll(true);
+  let sv = 1;
+  const step = () => {
+    if (!autoOn || sv > 200) return stopAuto();
+    ST.sv = sv;
+    document.getElementById('fsl').value = sv;
+    document.getElementById('fnb').value = (sv2f(sv) / 1e14).toFixed(2);
+    refresh();
+    if (P.em) record(true);
+    const pct = Math.round((sv - 1) / 199 * 100);
+    document.getElementById('autopct').textContent = pct + '%';
+    document.getElementById('aprogfill').style.width = pct + '%';
+    sv += 2;
+    autoTmr = setTimeout(step, 75);
+  };
+  step();
+}
+
+function stopAuto() {
+  autoOn = false;
+  if (autoTmr) clearTimeout(autoTmr);
+  document.getElementById('autoBanner').style.display = 'none';
+  document.getElementById('autoBtn').classList.remove('on');
+  if (readings.length >= 2) {
+    showToast(`Auto sweep: ${readings.length} readings captured.`, 's');
+    ST.activeChart = 'ke';
+    document.querySelectorAll('.ctab').forEach(b => b.classList.toggle('act', b.dataset.ch === 'ke'));
+    updateChart();
+  }
+}
+
+document.getElementById('autoBtn').onclick = () => autoOn ? stopAuto() : startAuto();
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   CONTROLS BINDING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function bindSN(slId, nbId, getVal, setVal, cb) {
+  const sl = document.getElementById(slId);
+  const nb = document.getElementById(nbId);
+  sl.addEventListener('input', () => { setVal(parseFloat(sl.value)); nb.value = getVal(); cb(); });
+  nb.addEventListener('input', () => {
+    let v = parseFloat(nb.value);
+    if (isNaN(v)) return;
+    v = Math.max(parseFloat(nb.min || '-1e9'), Math.min(parseFloat(nb.max || '1e9'), v));
+    setVal(v); sl.value = v; cb();
+  });
+  nb.addEventListener('keydown', e => { if (e.key === 'Enter') { nb.blur(); cb(); } });
+}
+
+// Frequency — special mapping
+(function () {
+  const sl = document.getElementById('fsl'), nb = document.getElementById('fnb');
+  const cb = () => { refresh(); photons.forEach(p => p.col = freqToColor(P.f)); drawCompton(); };
+  sl.addEventListener('input', () => { ST.sv = parseFloat(sl.value); nb.value = (sv2f(ST.sv) / 1e14).toFixed(2); cb(); });
+  nb.addEventListener('input', () => {
+    let v = parseFloat(nb.value);
+    if (isNaN(v)) return;
+    v = Math.max(3, Math.min(12, v));
+    ST.sv = f2sv(v * 1e14); sl.value = ST.sv; cb();
+  });
+  nb.addEventListener('keydown', e => { if (e.key === 'Enter') { nb.blur(); cb(); } });
+})();
+
+bindSN('isl', 'inb', () => ST.intensity, v => ST.intensity = Math.round(v), refresh);
+
+// Voltage (slider is ×100 for decimal precision)
+(function () {
+  const sl = document.getElementById('vsl'), nb = document.getElementById('vnb');
+  const cb = () => refresh();
+  sl.addEventListener('input', () => { ST.voltage = parseFloat(sl.value) / 100; nb.value = ST.voltage.toFixed(2); cb(); });
+  nb.addEventListener('input', () => {
+    let v = parseFloat(nb.value);
+    if (isNaN(v)) return;
+    v = Math.max(-3, Math.min(3, v));
+    ST.voltage = v; sl.value = Math.round(v * 100); cb();
+  });
+  nb.addEventListener('keydown', e => { if (e.key === 'Enter') { nb.blur(); cb(); } });
+})();
+
+// Temperature
+(function () {
+  const sl = document.getElementById('tsl'), nb = document.getElementById('tnb');
+  const cb = () => refresh();
+  sl.addEventListener('input', () => { ST.temp = parseInt(sl.value); nb.value = ST.temp; cb(); });
+  nb.addEventListener('input', () => {
+    let v = parseInt(nb.value);
+    if (isNaN(v)) return;
+    v = Math.max(100, Math.min(2500, v));
+    ST.temp = v; sl.value = v; cb();
+  });
+  nb.addEventListener('keydown', e => { if (e.key === 'Enter') { nb.blur(); cb(); } });
+})();
+
+// Noise
+(function () {
+  const sl = document.getElementById('nsl'), nb = document.getElementById('nnb');
+  const cb = () => refresh();
+  sl.addEventListener('input', () => { ST.noise = parseFloat(sl.value); nb.value = ST.noise.toFixed(1); cb(); });
+  nb.addEventListener('input', () => {
+    let v = parseFloat(nb.value);
+    if (isNaN(v)) return;
+    v = Math.max(0, Math.min(20, v));
+    ST.noise = v; sl.value = v; cb();
+  });
+  nb.addEventListener('keydown', e => { if (e.key === 'Enter') { nb.blur(); cb(); } });
+})();
+
+// Metal
+document.getElementById('metalSel').addEventListener('change', e => {
+  ST.metal = e.target.value;
+  document.getElementById('cphiRow').style.display = ST.metal === 'cx' ? 'flex' : 'none';
+  refresh(); drawCompton();
+});
+
+function applyCustom() {
+  const v = parseFloat(document.getElementById('cphiVal').value);
+  if (isNaN(v) || v < 0.5 || v > 8) { showToast('Work function must be 0.5–8 eV', 'e'); return; }
+  METALS.cx.phi = v; refresh(); drawCompton();
+}
+
+// Toggles
+document.getElementById('waveTog').addEventListener('change', e => { ST.waveMode = e.target.checked; });
+document.getElementById('pmtTog').addEventListener('change', e => {
+  ST.pmtMode = e.target.checked;
+  document.getElementById('pmtOv').style.display = e.target.checked ? 'block' : 'none';
+  if (!e.target.checked) resetPMT();
+});
+document.getElementById('trendTog').addEventListener('change', e => { ST.showTrend = e.target.checked; updateChart(); });
+
+// Main tabs
+document.querySelectorAll('[data-t]').forEach(b => {
+  b.addEventListener('click', () => {
+    ST.activeTab = b.dataset.t;
+    document.querySelectorAll('[data-t]').forEach(x => x.classList.remove('act'));
+    b.classList.add('act');
+    document.getElementById('tabSim').style.display  = ST.activeTab === 'sim'  ? 'block' : 'none';
+    document.getElementById('tabDiag').style.display = ST.activeTab === 'diag' ? 'block' : 'none';
+    document.getElementById('tabCmpt').style.display = ST.activeTab === 'cmpt' ? 'block' : 'none';
+    if (ST.activeTab === 'diag') { resizeDiag(); drawDiag(); }
+    if (ST.activeTab === 'cmpt') drawCompton();
+  });
+});
+
+// Chart tabs
+document.querySelectorAll('[data-ch]').forEach(b => {
+  b.addEventListener('click', () => {
+    ST.activeChart = b.dataset.ch;
+    document.querySelectorAll('[data-ch]').forEach(x => x.classList.remove('act'));
+    b.classList.add('act');
+    updateChart();
+  });
+});
+
+// Compton slider
+(function () {
+  const sl = document.getElementById('casl'), nb = document.getElementById('canb');
+  sl.addEventListener('input', () => { nb.value = sl.value; drawCompton(); });
+  nb.addEventListener('input', () => {
+    let v = parseInt(nb.value);
+    if (isNaN(v)) return;
+    v = Math.max(0, Math.min(180, v));
+    sl.value = v; drawCompton();
+  });
+  nb.addEventListener('keydown', e => { if (e.key === 'Enter') { nb.blur(); drawCompton(); } });
+})();
+
+// Log filters
+document.getElementById('logMF').addEventListener('change', e => { logMF = e.target.value; renderLog(); });
+document.getElementById('logSF').addEventListener('change', e => { logSF = e.target.value; renderLog(); });
+
+function collapsePanel(headerEl) {
+  headerEl.closest('.pnl').classList.toggle('col');
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   NOTIFICATIONS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function showToast(msg, type = 's') {
+  const box = document.getElementById('toasts');
+  const d = document.createElement('div');
+  d.className = `toast ${type}`;
+  const ic = { s: '<span style="color:#39ff6e">✓</span>', w: '<span style="color:#ffd54f">⚠</span>', e: '<span style="color:#ff4444">✕</span>' };
+  d.innerHTML = `${ic[type]} ${msg}`;
+  box.appendChild(d);
+  setTimeout(() => { d.style.opacity = '0'; d.style.transition = 'opacity .3s'; setTimeout(() => d.remove(), 300); }, 2800);
+}
+
+function showThreshPop() {
+  const p = document.getElementById('thrPop');
+  p.style.display = 'flex';
+  clearTimeout(p._t);
+  p._t = setTimeout(() => {
+    p.style.opacity = '0'; p.style.transition = 'opacity .4s';
+    setTimeout(() => { p.style.display = 'none'; p.style.opacity = ''; }, 400);
+  }, 2500);
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   REFRESH + INIT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function refresh() {
+  compute();
+  updateUI();
+  updateChart();
+  if (ST.activeTab === 'diag') drawDiag();
+}
+
+window.addEventListener('load', () => {
+  // Size canvases AFTER layout is complete
+  resizeSim();
+  resizeDiag();
+
+  // Set initial number box values
+  document.getElementById('fnb').value = (sv2f(ST.sv) / 1e14).toFixed(2);
+  document.getElementById('inb').value = ST.intensity;
+  document.getElementById('vnb').value = ST.voltage.toFixed(2);
+  document.getElementById('tnb').value = ST.temp;
+  document.getElementById('nnb').value = ST.noise.toFixed(1);
+
+  compute();
+  updateUI();
+  updateChart();
+  drawCompton();
+
+  // Start animation
+  requestAnimationFrame(simTick);
+
+  showToast('Quantum Lab ready — Welcome! 🔬', 's');
+});
+
+window.addEventListener('resize', () => {
+  resizeSim(); resizeDiag(); drawCompton();
+  if (ST.activeTab === 'diag') drawDiag();
+});
+</script>
+
+<script src="simulation.js"></script>
+</body>
+</html>
